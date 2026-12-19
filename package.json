@@ -1,6 +1,6 @@
 {
   "name": "@fetchlayer/tiktok",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official FetchLayer TikTok SDK: fetch TikTok videos, profiles, comments, hashtags and transcripts as typed JSON with exact view, like and follower counts.",
   "license": "MIT",
   "type": "module",
