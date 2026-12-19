@@ -46,3 +46,5 @@ console.log(profile.stats.followerCount, video.exactStats?.playCount);
 - [@fetchlayer/twitter](https://github.com/fetchlayer-dev/twitter-scraper-js)
 - [@fetchlayer/youtube](https://github.com/fetchlayer-dev/youtube-scraper-js)
 - [@fetchlayer/appstore](https://github.com/fetchlayer-dev/appstore-scraper-js)
+- [@fetchlayer/sdk](https://github.com/fetchlayer-dev/fetchlayer-js): every platform in one typed client
+- [fetchlayer-go](https://github.com/fetchlayer-dev/fetchlayer-go): the Go SDK, every platform
