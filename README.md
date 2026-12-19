@@ -12,7 +12,7 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/fetchlayer-dev/tiktok-scraper-js/blob/main/LICENSE)
 [![types](https://img.shields.io/badge/types-TypeScript-3178c6)](https://www.npmjs.com/package/@fetchlayer/tiktok)
 [![docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation/tiktok)
-<!-- platforms badge goes here once its routing fix is live -->
+[![platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&style=flat)](https://fetchlayer.dev/documentation)
 [![requests today](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&style=flat)](https://fetchlayer.dev/)
 [![MCP tools](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&style=flat)](https://fetchlayer.dev/mcp)
 [![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
