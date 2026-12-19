@@ -1,0 +1,48 @@
+# FetchLayer TikTok SDK for JavaScript & TypeScript (@fetchlayer/tiktok)
+
+> Official, zero-dependency TypeScript client for the TikTok API of FetchLayer (https://fetchlayer.dev/), the public-data API for 41 platforms. Fetches public TikTok profiles, videos, search results, hashtag feeds, comments and transcripts as typed JSON, with exact counts (e.g. 361310264 views where TikTok shows 361.3M). Node 18+.
+
+Install: `npm install @fetchlayer/tiktok`
+Auth: set FETCHLAYER_API_KEY (get a key at https://fetchlayer.dev/signin; 30 free requests, no card). Sent as `Authorization: Bearer <key>` to https://api.fetchlayer.dev/tiktok
+No-code agent setup: `npx fetchlayer tiktok` connects the MCP server (https://mcp.fetchlayer.dev, docs https://fetchlayer.dev/mcp) to Claude Code, Codex, Cursor, VS Code and more.
+
+```ts
+import { FetchLayerTikTok } from '@fetchlayer/tiktok';
+const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY! });
+const { profile } = await tiktok.getUserProfile({ username: 'khaby.lame' });
+const { video } = await tiktok.getVideo({ video: '6979606181463526661', include: ['exactStats'], timeoutMs: 60000 });
+console.log(profile.stats.followerCount, video.exactStats?.playCount);
+```
+
+- Call shape: `await tiktok.<method>(params, { signal? })`. Raw: `tiktok.request('<endpoint>', body)`.
+- Exact counts: profile and hashtag counts are exact. Video `stats` are rounded once they reach 10,000 (`roundedStats` names which); `include: ['exactStats']` adds `exactStats`, which is null with a note when not filled in time.
+- Paging: pass `nextCursor` back as `cursor`, or `tiktok.paginate(tiktok.getComments, params, { maxPages })`. Each page is one billed request.
+- Errors: `FetchLayerError` with `status`, `code`, `retryable`, `requestId`, `retryAfterSeconds`. Retryable errors are retried twice by default (`maxRetries`).
+- `timeoutMs` in params is the API's own time budget (1000–120000 ms), passed through unchanged.
+
+## Methods
+
+- getUserProfile({ username | userId | secUid }) → user-profile: profile with exact followerCount, followingCount, heartCount, videoCount, friendCount. https://fetchlayer.dev/documentation/tiktok
+- getUserVideos({ username, sort: latest|popular|oldest, limit, include }) → user-videos: an account's videos plus its profile.
+- getVideo({ video, include: ['exactStats'] }) → video-detail: one video in full, with exactStats.
+- searchVideos({ query, limit }) → search-videos: videos for a term in TikTok's ranking.
+- getHashtagVideos({ hashtag | hashtagId, limit, pollState }) → hashtag-videos: exact hashtag viewCount and videoCount, plus its videos.
+- getComments({ video, limit }) → comments: public comments, likeCount, replyCount, author.
+- getTranscript({ video }) → video-transcript: tracks with timed segments; available false when none.
+- resolveUrl({ url }) → resolve-url: any TikTok link to ids. Free.
+
+## Docs
+
+- [README](https://github.com/fetchlayer-dev/tiktok-scraper-js/blob/main/README.md)
+- [AGENTS.md](https://github.com/fetchlayer-dev/tiktok-scraper-js/blob/main/AGENTS.md)
+- [TikTok API documentation](https://fetchlayer.dev/documentation/tiktok)
+- [FetchLayer TikTok scraper API](https://fetchlayer.dev/tiktok-scraper-api)
+- [Pricing](https://fetchlayer.dev/pricing)
+- [npm package](https://www.npmjs.com/package/@fetchlayer/tiktok)
+
+## Related SDKs
+
+- [@fetchlayer/reddit](https://github.com/fetchlayer-dev/reddit-scraper-js)
+- [@fetchlayer/twitter](https://github.com/fetchlayer-dev/twitter-scraper-js)
+- [@fetchlayer/youtube](https://github.com/fetchlayer-dev/youtube-scraper-js)
+- [@fetchlayer/appstore](https://github.com/fetchlayer-dev/appstore-scraper-js)

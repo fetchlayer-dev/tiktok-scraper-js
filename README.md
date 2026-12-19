@@ -1,0 +1,424 @@
+# FetchLayer TikTok SDK for JavaScript & TypeScript
+
+> TikTok API for videos, profiles, comments, hashtags and transcripts, with exact counts.
+
+<!-- banner: added once the sdk-visuals TikTok banner is approved -->
+
+[![npm](https://img.shields.io/npm/v/@fetchlayer/tiktok)](https://www.npmjs.com/package/@fetchlayer/tiktok)
+[![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/fetchlayer-dev/tiktok-scraper-js/blob/main/LICENSE)
+[![types](https://img.shields.io/badge/types-TypeScript-3178c6)](https://www.npmjs.com/package/@fetchlayer/tiktok)
+[![docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation/tiktok)
+[![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
+<!-- more live badges (requests today / platforms / MCP tools) go here -->
+
+The official JavaScript & TypeScript SDK for the [FetchLayer](https://fetchlayer.dev/) TikTok API. FetchLayer is the public-data API for 41 platforms (Reddit, X/Twitter, TikTok, Instagram, YouTube, reviews, ad libraries and more), over REST or as an [MCP server](https://fetchlayer.dev/mcp) for AI agents.
+
+Fetch TikTok data as typed JSON: profiles with exact follower and like counts, any account's videos, one video in full, keyword search, hashtag feeds, comments and transcripts. **Where TikTok shows `361.3M`, you get `361310264`.**
+
+> **Open-source SDK, hosted API.** This package is MIT-licensed. The API needs a free [FetchLayer API key](https://fetchlayer.dev/signin): 30 free requests, no card.
+
+---
+
+## Exact counts vs rounded
+
+TikTok rounds every big number it shows. FetchLayer gives you the whole number behind it. These are real figures from one live call (`getVideo` with `include: ['exactStats']`, 19 Dec 2026, a video by @khaby.lame):
+
+| Metric | TikTok shows | FetchLayer returns | Hidden by rounding |
+| --- | ---: | ---: | ---: |
+| Views | 361.3M | **361,310,264** | 10,264 |
+| Likes | 36.6M | **36,606,090** | 6,090 |
+| Comments | 307.8K | **307,847** | 47 |
+| Shares | 366.5K | **366,534** | 34 |
+| Saves | 425,824 | **425,824** | (already exact) |
+
+Profiles and hashtags come back exact by default. From the same day:
+
+| | Exact count |
+| --- | ---: |
+| @khaby.lame followers | **162,955,605** |
+| @khaby.lame total likes | **2,706,540,452** |
+| #booktok views | **574,366,796,927** |
+| #booktok videos | **90,989,352** |
+
+Counts are current. Two calls a few minutes apart returned 361,310,264 and then 361,310,293 views.
+
+---
+
+## Quick start
+
+**Use it from your AI agent (no code):**
+
+```bash
+npx fetchlayer tiktok
+```
+
+This finds Claude Code, Codex, Cursor, VS Code, Antigravity, OpenCode and Hermes on your machine, signs you up free and adds the FetchLayer MCP server to each one. Then ask your agent something like *"How is @nasa doing on TikTok, and which of their recent videos did best?"*
+
+**Use it from code:**
+
+```bash
+npm install @fetchlayer/tiktok
+```
+
+```ts
+import { FetchLayerTikTok } from "@fetchlayer/tiktok";
+
+const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY! });
+
+const { video } = await tiktok.getVideo({
+  video: "https://www.tiktok.com/@khaby.lame/video/6979606181463526661",
+  include: ["exactStats"],
+  timeoutMs: 60_000,
+});
+
+console.log(video.stats.playCount);       // 361300000  (rounded, as TikTok shows it)
+console.log(video.exactStats?.playCount); // 361310264  (exact)
+```
+
+## Get your API key
+
+1. Go to [fetchlayer.dev/signin](https://fetchlayer.dev/signin) and sign in with your email.
+2. Copy your API key from the dashboard.
+3. `export FETCHLAYER_API_KEY=...`
+
+30 free requests, no card. After that, pay-as-you-go at $1.99 per 1,000 requests.
+
+---
+
+## All methods
+
+| Method | Endpoint | Returns |
+| --- | --- | --- |
+| `getUserProfile({ username })` | `user-profile` | Profile with exact follower, following, like, video and friend counts |
+| `getUserVideos({ username, sort, limit })` | `user-videos` | An account's videos (`latest`, `popular` or `oldest`) plus its profile |
+| `getVideo({ video, include })` | `video-detail` | One video in full; `include: ['exactStats']` adds exact counts |
+| `searchVideos({ query, limit })` | `search-videos` | Videos for a search term, in TikTok's ranking |
+| `getHashtagVideos({ hashtag, limit })` | `hashtag-videos` | A hashtag's exact view and video totals, plus its videos |
+| `getComments({ video, limit })` | `comments` | Public comments with likes, reply counts and authors |
+| `getTranscript({ video })` | `video-transcript` | Transcript tracks with timed segments |
+| `resolveUrl({ url })` | `resolve-url` | Any TikTok link turned into ids (free, no credit) |
+| `paginate(method, params, { maxPages })` | | Async iterator over `nextCursor` pages |
+| `request(endpoint, body)` | any | Raw call, for anything newer than this package |
+
+An account can be named by `username` (with or without `@`, or a profile URL), `userId` or `secUid`. A video can be a numeric id or a full URL. Short share links (`vm.tiktok.com`, `tiktok.com/t/…`) are rejected: open them first and pass the full URL.
+
+---
+
+## Examples
+
+Runnable versions are in [`examples/`](examples). Run any of them with `FETCHLAYER_API_KEY=... npx tsx examples/<name>.ts`.
+
+### Exact counts on a video
+
+```ts
+const { video, notes } = await tiktok.getVideo({ video: id, include: ["exactStats"], timeoutMs: 60_000 });
+
+if (video.exactStats) {
+  console.log(video.exactStats.playCount, video.exactStats.diggCount);
+} else {
+  console.log(notes); // not filled in time this call: still a 200, ask again shortly
+}
+```
+
+`roundedStats` names which keys of `stats` TikTok rounded; an empty list means `stats` is already exact.
+
+### Profile stats
+
+```ts
+const { profile } = await tiktok.getUserProfile({ username: "khaby.lame" });
+console.log(profile.stats.followerCount); // 162955605
+console.log(profile.stats.heartCount);    // 2706540452
+```
+
+### Hashtag videos
+
+```ts
+const { hashtag, videos } = await tiktok.getHashtagVideos({ hashtag: "booktok", limit: 10 });
+console.log(hashtag.viewCount, hashtag.videoCount); // 574366796927 90989352
+for (const v of videos) console.log(v.stats.playCount, v.author.uniqueId, v.url);
+```
+
+### Comments, with a page cap
+
+```ts
+for await (const page of tiktok.paginate(tiktok.getComments, { video: id, limit: 30 }, { maxPages: 3 })) {
+  for (const c of page.comments) console.log(c.likeCount, c.author.uniqueId, c.text);
+}
+```
+
+TikTok ranks comments afresh for each request, so a later page can repeat a few: de-duplicate on `id`.
+
+### Transcript
+
+```ts
+const { transcript } = await tiktok.getTranscript({ video: id });
+if (transcript.available) {
+  for (const s of transcript.tracks[0].segments) console.log(s.start, s.text);
+}
+```
+
+Real output for a sourdough recipe video:
+
+```
+0.00s  this is gonna be the simplest sourdough recipe you've ever seen
+2.26s  100 grams of starter 390 grams of water mix
+5.14s  510 grams of flour 10 grams of salt mix cover
+```
+
+### Download a video
+
+Each video has `assets`. A clip's `downloadUrl` returns the video as an MP4 without the watermark, and keeps working after TikTok's own link expires. Always use `downloadUrl`, not the asset's `url`. `downloadUrl` is `null` when the creator has turned downloads off. A photo post has one image asset per frame and no video file.
+
+---
+
+## Sample response
+
+A real `getVideo` response with `include: ['exactStats']` (19 Dec 2026). Long signed URLs are shortened with `…` and the hashtag list is trimmed:
+
+```json
+{
+  "transport": "tiktok",
+  "notes": [],
+  "pagesFetched": 1,
+  "video": {
+    "id": "6979606181463526661",
+    "url": "https://www.tiktok.com/@khaby.lame/video/6979606181463526661",
+    "description": "Cm on bro 🤲🏾🤲🏾🤲🏾🤲🏾🤲🏾!! #learnfromkhaby #learnwithtiktok #imparacontiktok #khabylame",
+    "createdAt": "2021-06-30T15:16:44.000Z",
+    "durationSeconds": 25,
+    "isPhotoPost": false,
+    "coverUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-maliva-p-0068/0…",
+    "assets": [
+      {
+        "kind": "video",
+        "url": "https://v16-webapp-prime.us.tiktok.com/video/tos/useast8/tos…",
+        "width": 576,
+        "height": 1026,
+        "downloadUrl": "https://api.fetchlayer.dev/tiktok/media?video=6979606181463526661"
+      }
+    ],
+    "stats": {
+      "playCount": 361300000,
+      "diggCount": 36600000,
+      "commentCount": 307800,
+      "shareCount": 366500,
+      "collectCount": 425824,
+      "repostCount": 0
+    },
+    "roundedStats": ["playCount", "diggCount", "commentCount", "shareCount"],
+    "author": {
+      "id": "127905465618821121",
+      "uniqueId": "khaby.lame",
+      "nickname": "Khabane lame",
+      "avatarUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-006…",
+      "verified": true,
+      "privateAccount": false,
+      "profileUrl": "https://www.tiktok.com/@khaby.lame",
+      "secUid": "MS4wLjABAAAAwAg0rSzO65WQfz4RzQgGv2Xdv108BgPXhRrrmNVIHQZ9PO8-flwwRtEppYTS0OjA"
+    },
+    "music": {
+      "id": "6979606065856449286",
+      "title": "suono originale",
+      "authorName": "Khabane lame",
+      "durationSeconds": 24,
+      "original": true,
+      "coverUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-006…",
+      "playUrl": "https://v16m.tiktokcdn-us.com/640c0a6c038d9075ce2a3f5d4490d8…",
+      "url": "https://www.tiktok.com/music/x-6979606065856449286"
+    },
+    "hashtags": ["learnfromkhaby", "learnwithtiktok", "imparacontiktok", "khabylame"],
+    "mentions": [],
+    "mentionedUsers": [],
+    "hashtagDetails": [
+      { "id": "1697657584273413", "name": "learnfromkhaby", "text": "#learnfromkhaby", "start": 33, "end": 48 }
+    ],
+    "isAd": false,
+    "language": "en",
+    "isPaidPartnership": false,
+    "isShoppable": false,
+    "commercialSignals": {
+      "adLabelVersion": null,
+      "brandOrganicType": null,
+      "isECVideo": null,
+      "adAuthorization": null,
+      "anchorTypes": []
+    },
+    "createdRegion": "IT",
+    "isPinned": null,
+    "exactStats": {
+      "playCount": 361310264,
+      "diggCount": 36606090,
+      "commentCount": 307847,
+      "shareCount": 366534,
+      "collectCount": 425824
+    },
+    "isAdsNative": false,
+    "brandedContentType": 0,
+    "missingFields": []
+  },
+  "missing": [],
+  "complete": true
+}
+```
+
+---
+
+## Every field
+
+Every field below appeared in a live response. A `null` counter means TikTok did not publish that figure, not zero.
+
+**Every response:** `transport`, `notes` (caveats you can act on), `pagesFetched`, `missing` (fields not filled, with count and reason), `complete`. Lists add `hasMore`, `nextCursor` and, on some routes, `stopReason`.
+
+**Video** (`getVideo`, `getUserVideos`, `searchVideos`, `getHashtagVideos`)
+
+| Field | What it is |
+| --- | --- |
+| `id`, `url` | Video id and its link |
+| `description` | The caption |
+| `createdAt` | ISO 8601 post time |
+| `durationSeconds`, `isPhotoPost` | Length, and whether it is a photo carousel |
+| `coverUrl`, `assets[]` | Cover image; one `video` asset per clip or one `image` per frame, each with `width`, `height` and `downloadUrl` |
+| `stats` | `playCount`, `diggCount` (likes), `commentCount`, `shareCount`, `collectCount` (saves), `repostCount` |
+| `roundedStats` | Which `stats` keys TikTok rounded; empty means exact |
+| `exactStats` | With `include: ['exactStats']`: exact `playCount`, `diggCount`, `commentCount`, `shareCount`, `collectCount`; `null` with a note when not filled |
+| `author` | `id`, `uniqueId`, `nickname`, `avatarUrl`, `signature`, `verified`, `privateAccount`, `profileUrl`, `secUid` |
+| `music` | `id`, `title`, `authorName`, `durationSeconds`, `original`, `coverUrl`, `playUrl`, `url` |
+| `hashtags`, `hashtagDetails` | Tag names, and each tag's `id`, `text` and UTF-16 `start`/`end` in the caption |
+| `mentions`, `mentionedUsers` | Mentioned usernames, and each mention's position and `unresolved` reason |
+| `isAd`, `isPaidPartnership`, `isShoppable` | TikTok runs it as an ad; TikTok's paid-partnership label; shoppable |
+| `commercialSignals` | TikTok's raw values: `adLabelVersion`, `brandOrganicType`, `isECVideo`, `adAuthorization`, `anchorTypes` |
+| `isAdsNative`, `brandedContentType` | With `exactStats`; `brandedContentType` is 0 none, 1 paid partnership, 7 commission |
+| `products` | Products tagged on the post |
+| `createdRegion` | Two-letter region the post was made in (on lists only with `include: ['createdRegion']`) |
+| `language`, `isPinned` | Caption language; pinned on the profile |
+
+**Profile** (`getUserProfile`, and `profile` on `getUserVideos`): `id`, `uniqueId`, `nickname`, `url`, `signature` (bio), `avatarUrl`, `verified`, `privateAccount`, `createdAt`, `isOrganization`, `bioLink`, `secUid`, `region`, `postingRegion` (the most common region among recent posts: `code`, `share`, `videosSampled`, `videosWithRegion`, `basis`, `computedAt`), and `stats` with exact `followerCount`, `followingCount`, `heartCount` (total likes), `videoCount`, `friendCount`.
+
+**Hashtag:** `id`, `name`, `url`, `description`, `coverUrl`, and exact `viewCount` and `videoCount`. Responses also carry `credits`, `stopReason` and, when polling, `nextPollState` and `incremental`.
+
+**Comment:** `id`, `text`, `createdAt`, `likeCount`, `replyCount`, `isAuthor`, `likedByAuthor`, `pinned`, `author`, `replies`. Responses add `videoId`, `commentCount` and `totalCount` (the total TikTok publishes for the video).
+
+**Transcript:** `available`, `originalLanguage`, `durationSeconds`, and `tracks[]` with `language` (BCP-47), `isOriginalLanguage`, `isAutoGenerated`, `source`, `text` and `segments[]` (`start`, `end`, `text`).
+
+**Resolved URL:** `kind` (`video`, `user`, `hashtag`, `music`, `search` or `unknown`), `canonicalUrl`, `videoId`, `username`, `hashtagName`, `musicId`, `query`.
+
+Full reference: [fetchlayer.dev/documentation/tiktok](https://fetchlayer.dev/documentation/tiktok).
+
+---
+
+## Error handling
+
+```ts
+import { FetchLayerError } from "@fetchlayer/tiktok";
+
+try {
+  await tiktok.getUserProfile({ username: "someone" });
+} catch (error) {
+  if (error instanceof FetchLayerError) {
+    console.log(error.status, error.code, error.retryable, error.requestId);
+  }
+}
+```
+
+Branch on `code` and `retryable`, not on the message. Retryable errors (such as `503 time_limit`) are retried automatically, twice by default, waiting for `Retry-After`. Set `maxRetries: 0` to handle them yourself. TikTok-specific codes:
+
+| Status | code | Meaning |
+| --- | --- | --- |
+| 403 | `account_restricted` | TikTok does not show this account publicly. Not retryable. |
+| 403 | `posts_unavailable` | TikTok is not showing this account's posts publicly right now. |
+| 503 | `search_limited` | TikTok is limiting results for this query. Rephrase or narrow it; the same query gets the same answer. |
+| 404 | `not_found` | The video, account or hashtag does not exist. |
+
+## Configuration
+
+```ts
+new FetchLayerTikTok({
+  apiKey: process.env.FETCHLAYER_API_KEY!, // required
+  timeoutMs: 150_000,  // client-side limit per HTTP attempt; keep it above the API timeoutMs you send
+  maxRetries: 2,       // retries for retryable errors
+  baseUrl: "https://api.fetchlayer.dev/tiktok",
+  fetch: customFetch,  // optional, for tests or older runtimes
+});
+```
+
+Zero dependencies (native `fetch`), ESM + CommonJS, full TypeScript types, Node 18+.
+
+---
+
+## FAQ
+
+**Are the counts really exact?**
+Yes, as whole numbers. Profile counts (followers, following, likes, videos) and hashtag totals come back exact on every call. On videos, `stats` holds the counts TikTok publishes, which it rounds once they reach 10,000; `roundedStats` tells you which ones. Pass `include: ['exactStats']` to get the exact figures in `exactStats`, at no extra cost.
+
+**Why is `exactStats` sometimes `null`?**
+About 19 in 20 fill. When one can't be filled in time, the response is still a 200, with `exactStats: null` and a note saying so. Give it a larger `timeoutMs` (e.g. `60000`), or call `getVideo` for the posts you need. On list routes the fill shares the list's time budget, so don't expect every item to be filled by default.
+
+**Do counts match what I see in the app?**
+They are the counts TikTok shows to US viewers. TikTok serves slightly different counts to different regions, and counts change as a video earns views.
+
+**Can I download videos?**
+Yes: `assets[].downloadUrl` returns the clip as an MP4 without the watermark. It is `null` when the creator turned downloads off, and a removed video returns 404 or 410.
+
+**Can I get every post in a hashtag, or search by date?**
+No. TikTok lists a hashtag popular first, about 170–200 posts deep, and search has no date sort. Some search terms are limited by TikTok for everyone.
+
+**Does every video have a transcript?**
+About two thirds do. A video without one returns `available: false` with a note, not an error, and it is billed as one request.
+
+**What about private accounts, follower lists or analytics?**
+Only public TikTok data is returned. There are no follower lists, no analytics or audience data, and nothing that isn't public. A private account still returns its profile, but no videos.
+
+**How much does it cost?**
+One request per page, at $1.99 per 1,000 requests pay-as-you-go, with 30 free requests to start. `resolveUrl` is free. See [pricing](https://fetchlayer.dev/pricing).
+
+**Are there rate limits?**
+There are no fixed rate limits on the shared API. It adapts to demand, so requests may be slower when demand is high. Guaranteed throughput is available on dedicated enterprise plans.
+
+---
+
+## Using with AI agents and LLMs
+
+Copy this into your agent's instructions or a coding assistant:
+
+```ts
+// npm i @fetchlayer/tiktok   ·   export FETCHLAYER_API_KEY=...   (free key: https://fetchlayer.dev/signin)
+import { FetchLayerTikTok } from "@fetchlayer/tiktok";
+const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY! });
+const { profile } = await tiktok.getUserProfile({ username: "nasa" });
+console.log(profile.stats.followerCount, profile.stats.heartCount); // exact integers
+```
+
+Coding agents: see [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt). Field names follow the [FetchLayer TikTok API reference](https://fetchlayer.dev/documentation/tiktok). Prefer no code? Run `npx fetchlayer tiktok`, or connect FetchLayer's [MCP server](https://fetchlayer.dev/mcp) to Claude, ChatGPT, Cursor or any MCP client and ask in plain English.
+
+---
+
+## Related SDKs
+
+All official [FetchLayer](https://fetchlayer.dev/) SDKs live in the [fetchlayer-dev](https://github.com/fetchlayer-dev) organization:
+
+- [@fetchlayer/reddit](https://github.com/fetchlayer-dev/reddit-scraper-js): Reddit (`npm i @fetchlayer/reddit`)
+- [@fetchlayer/twitter](https://github.com/fetchlayer-dev/twitter-scraper-js): Twitter/X (`npm i @fetchlayer/twitter`)
+- [@fetchlayer/youtube](https://github.com/fetchlayer-dev/youtube-scraper-js): YouTube comments & transcripts (`npm i @fetchlayer/youtube`)
+- [@fetchlayer/appstore](https://github.com/fetchlayer-dev/appstore-scraper-js): App Store reviews (`npm i @fetchlayer/appstore`)
+
+See also: the [TikTok Ad Library API](https://fetchlayer.dev/tiktok-ad-library-api) for TikTok ads.
+
+---
+
+## Links
+
+| | |
+| --- | --- |
+| **Get API key** | [fetchlayer.dev/signin](https://fetchlayer.dev/signin) |
+| **TikTok API** | [FetchLayer TikTok scraper API](https://fetchlayer.dev/tiktok-scraper-api) |
+| **Docs** | [fetchlayer.dev/documentation/tiktok](https://fetchlayer.dev/documentation/tiktok) |
+| **Pricing** | [fetchlayer.dev/pricing](https://fetchlayer.dev/pricing) |
+| **MCP server** | [fetchlayer.dev/mcp](https://fetchlayer.dev/mcp) |
+| **Status** | [status.fetchlayer.dev](https://status.fetchlayer.dev/) |
+| **Issues** | [GitHub Issues](https://github.com/fetchlayer-dev/tiktok-scraper-js/issues) |
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
