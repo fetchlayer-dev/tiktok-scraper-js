@@ -406,6 +406,7 @@ All official [FetchLayer](https://fetchlayer.dev/) SDKs live in the [fetchlayer-
 - [@fetchlayer/appstore](https://github.com/fetchlayer-dev/appstore-scraper-js): App Store reviews (`npm i @fetchlayer/appstore`)
 - [@fetchlayer/sdk](https://github.com/fetchlayer-dev/fetchlayer-js): every platform in one typed JavaScript & TypeScript client (`npm i @fetchlayer/sdk`)
 - [fetchlayer-go](https://github.com/fetchlayer-dev/fetchlayer-go): the Go SDK, every platform
+- [fetchlayer-python](https://github.com/fetchlayer-dev/fetchlayer-python): the Python SDK, every platform, sync and async (`pip install fetchlayer`)
 
 All FetchLayer SDKs: https://github.com/fetchlayer-dev
 
