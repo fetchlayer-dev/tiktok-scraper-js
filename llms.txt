@@ -49,3 +49,4 @@ console.log(profile.stats.followerCount, video.exactStats?.playCount);
 - [@fetchlayer/sdk](https://github.com/fetchlayer-dev/fetchlayer-js): every platform in one typed client
 - [fetchlayer-go](https://github.com/fetchlayer-dev/fetchlayer-go): the Go SDK, every platform
 - [fetchlayer-python](https://github.com/fetchlayer-dev/fetchlayer-python): the Python SDK, every platform, sync and async
+- [fetchlayer-rust](https://github.com/fetchlayer-dev/fetchlayer-rust): the Rust SDK, every platform, async and blocking
