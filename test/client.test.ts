@@ -37,14 +37,14 @@ describe('FetchLayerTikTok', () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
     const client = new FetchLayerTikTok({ apiKey: 'k', fetch: fetchMock as unknown as typeof fetch });
 
-    await client.getUserProfile({ username: 'khaby.lame' });
-    await client.getUserVideos({ username: 'khaby.lame', sort: 'popular' });
+    await client.getUserProfile({ username: 'tiktok' });
+    await client.getUserVideos({ username: 'tiktok', sort: 'popular' });
     await client.getVideo({ video: '1' });
     await client.searchVideos({ query: 'sourdough' });
     await client.getHashtagVideos({ hashtag: 'booktok' });
     await client.getComments({ video: '1' });
     await client.getTranscript({ video: '1' });
-    await client.resolveUrl({ url: 'https://www.tiktok.com/@khaby.lame' });
+    await client.resolveUrl({ url: 'https://www.tiktok.com/@tiktok' });
 
     expect(fetchMock.mock.calls.map((c) => String(c[0]).split('/').pop())).toEqual([
       'user-profile',

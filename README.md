@@ -2,7 +2,11 @@
 
 > TikTok API for videos, profiles, comments, hashtags and transcripts, with exact counts.
 
-<!-- banner: added once the sdk-visuals TikTok banner is approved -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/tiktok-scraper-js/main/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/tiktok-scraper-js/main/assets/banner-light.svg">
+  <img alt="FetchLayer for TikTok: exact counts, not rounded" src="https://raw.githubusercontent.com/fetchlayer-dev/tiktok-scraper-js/main/assets/banner.png" width="100%">
+</picture>
 
 [![npm](https://img.shields.io/npm/v/@fetchlayer/tiktok)](https://www.npmjs.com/package/@fetchlayer/tiktok)
 [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/fetchlayer-dev/tiktok-scraper-js/blob/main/LICENSE)
@@ -13,7 +17,7 @@
 
 The official JavaScript & TypeScript SDK for the [FetchLayer](https://fetchlayer.dev/) TikTok API. FetchLayer is the public-data API for 41 platforms (Reddit, X/Twitter, TikTok, Instagram, YouTube, reviews, ad libraries and more), over REST or as an [MCP server](https://fetchlayer.dev/mcp) for AI agents.
 
-Fetch TikTok data as typed JSON: profiles with exact follower and like counts, any account's videos, one video in full, keyword search, hashtag feeds, comments and transcripts. **Where TikTok shows `361.3M`, you get `361310264`.**
+Fetch TikTok data as typed JSON: profiles with exact follower and like counts, any account's videos, one video in full, keyword search, hashtag feeds, comments and transcripts. **Where TikTok shows `57.9M`, you get `57888273`.**
 
 > **Open-source SDK, hosted API.** This package is MIT-licensed. The API needs a free [FetchLayer API key](https://fetchlayer.dev/signin): 30 free requests, no card.
 
@@ -21,26 +25,26 @@ Fetch TikTok data as typed JSON: profiles with exact follower and like counts, a
 
 ## Exact counts vs rounded
 
-TikTok rounds every big number it shows. FetchLayer gives you the whole number behind it. These are real figures from one live call (`getVideo` with `include: ['exactStats']`, 19 Dec 2026, a video by @khaby.lame):
+TikTok rounds every big number it shows, sometimes up and sometimes down. FetchLayer gives you the whole number behind it. These are real figures from one live call (`getVideo` with `include: ['exactStats']`, 19 Dec 2026, a video by TikTok's own account, @tiktok):
 
-| Metric | TikTok shows | FetchLayer returns | Hidden by rounding |
+| Metric | TikTok shows | FetchLayer returns | Rounding error |
 | --- | ---: | ---: | ---: |
-| Views | 361.3M | **361,310,264** | 10,264 |
-| Likes | 36.6M | **36,606,090** | 6,090 |
-| Comments | 307.8K | **307,847** | 47 |
-| Shares | 366.5K | **366,534** | 34 |
-| Saves | 425,824 | **425,824** | (already exact) |
+| Views | 57.9M | **57,888,273** | 11,727 too high |
+| Likes | 6.2M | **6,211,092** | 11,092 too low |
+| Comments | 246.9K | **246,920** | 20 too low |
+| Shares | 456.6K | **456,561** | 39 too high |
+| Saves | 218,385 | **218,385** | (already exact) |
 
 Profiles and hashtags come back exact by default. From the same day:
 
 | | Exact count |
 | --- | ---: |
-| @khaby.lame followers | **162,955,605** |
-| @khaby.lame total likes | **2,706,540,452** |
+| @tiktok followers | **98,058,867** |
+| @tiktok total likes | **473,051,395** |
 | #booktok views | **574,366,796,927** |
 | #booktok videos | **90,989,352** |
 
-Counts are current. Two calls a few minutes apart returned 361,310,264 and then 361,310,293 views.
+Counts are current: two calls a few minutes apart on another video returned 361,310,264 and then 361,310,293 views.
 
 ---
 
@@ -66,13 +70,13 @@ import { FetchLayerTikTok } from "@fetchlayer/tiktok";
 const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY! });
 
 const { video } = await tiktok.getVideo({
-  video: "https://www.tiktok.com/@khaby.lame/video/6979606181463526661",
+  video: "https://www.tiktok.com/@tiktok/video/6856014780440874245",
   include: ["exactStats"],
   timeoutMs: 60_000,
 });
 
-console.log(video.stats.playCount);       // 361300000  (rounded, as TikTok shows it)
-console.log(video.exactStats?.playCount); // 361310264  (exact)
+console.log(video.stats.playCount);       // 57900000  (rounded, as TikTok shows it)
+console.log(video.exactStats?.playCount); // 57888273  (exact)
 ```
 
 ## Get your API key
@@ -125,9 +129,9 @@ if (video.exactStats) {
 ### Profile stats
 
 ```ts
-const { profile } = await tiktok.getUserProfile({ username: "khaby.lame" });
-console.log(profile.stats.followerCount); // 162955605
-console.log(profile.stats.heartCount);    // 2706540452
+const { profile } = await tiktok.getUserProfile({ username: "tiktok" });
+console.log(profile.stats.followerCount); // 98058867
+console.log(profile.stats.heartCount);    // 473051395
 ```
 
 ### Hashtag videos
@@ -157,12 +161,12 @@ if (transcript.available) {
 }
 ```
 
-Real output for a sourdough recipe video:
+Real output for a video on @tiktok (the transcript is TikTok's own, as published):
 
 ```
-0.00s  this is gonna be the simplest sourdough recipe you've ever seen
-2.26s  100 grams of starter 390 grams of water mix
-5.14s  510 grams of flour 10 grams of salt mix cover
+0.175s  Hi, everyone,
+1.015s  it's show here.
+1.935s  I'm the CEO of TikTok.
 ```
 
 ### Download a video
@@ -173,7 +177,7 @@ Each video has `assets`. A clip's `downloadUrl` returns the video as an MP4 with
 
 ## Sample response
 
-A real `getVideo` response with `include: ['exactStats']` (19 Dec 2026). Long signed URLs are shortened with `…` and the hashtag list is trimmed:
+A real `getVideo` response with `include: ['exactStats']` (19 Dec 2026). Long signed URLs are shortened with `…`:
 
 ```json
 {
@@ -181,57 +185,55 @@ A real `getVideo` response with `include: ['exactStats']` (19 Dec 2026). Long si
   "notes": [],
   "pagesFetched": 1,
   "video": {
-    "id": "6979606181463526661",
-    "url": "https://www.tiktok.com/@khaby.lame/video/6979606181463526661",
-    "description": "Cm on bro 🤲🏾🤲🏾🤲🏾🤲🏾🤲🏾!! #learnfromkhaby #learnwithtiktok #imparacontiktok #khabylame",
-    "createdAt": "2021-06-30T15:16:44.000Z",
-    "durationSeconds": 25,
+    "id": "6856014780440874245",
+    "url": "https://www.tiktok.com/@tiktok/video/6856014780440874245",
+    "description": "A message to the TikTok community.",
+    "createdAt": "2020-08-01T13:59:00.000Z",
+    "durationSeconds": 59,
     "isPhotoPost": false,
-    "coverUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-maliva-p-0068/0…",
+    "coverUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-maliva-p-0068/5…",
     "assets": [
       {
         "kind": "video",
-        "url": "https://v16-webapp-prime.us.tiktok.com/video/tos/useast8/tos…",
+        "url": "https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/tos…",
         "width": 576,
-        "height": 1026,
-        "downloadUrl": "https://api.fetchlayer.dev/tiktok/media?video=6979606181463526661"
+        "height": 1024,
+        "downloadUrl": "https://api.fetchlayer.dev/tiktok/media?video=6856014780440874245"
       }
     ],
     "stats": {
-      "playCount": 361300000,
-      "diggCount": 36600000,
-      "commentCount": 307800,
-      "shareCount": 366500,
-      "collectCount": 425824,
+      "playCount": 57900000,
+      "diggCount": 6200000,
+      "commentCount": 246900,
+      "shareCount": 456600,
+      "collectCount": 218385,
       "repostCount": 0
     },
     "roundedStats": ["playCount", "diggCount", "commentCount", "shareCount"],
     "author": {
-      "id": "127905465618821121",
-      "uniqueId": "khaby.lame",
-      "nickname": "Khabane lame",
-      "avatarUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-006…",
+      "id": "107955",
+      "uniqueId": "tiktok",
+      "nickname": "TikTok",
+      "avatarUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-006…",
       "verified": true,
       "privateAccount": false,
-      "profileUrl": "https://www.tiktok.com/@khaby.lame",
-      "secUid": "MS4wLjABAAAAwAg0rSzO65WQfz4RzQgGv2Xdv108BgPXhRrrmNVIHQZ9PO8-flwwRtEppYTS0OjA"
+      "profileUrl": "https://www.tiktok.com/@tiktok",
+      "secUid": "MS4wLjABAAAAv7iSuuXDJGDvJkmH_vz1qkDZYo1apxgzaxdBSeIuPiM"
     },
     "music": {
-      "id": "6979606065856449286",
-      "title": "suono originale",
-      "authorName": "Khabane lame",
-      "durationSeconds": 24,
+      "id": "6856014814964239109",
+      "title": "original sound",
+      "authorName": "TikTok",
+      "durationSeconds": 59,
       "original": true,
-      "coverUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-006…",
-      "playUrl": "https://v16m.tiktokcdn-us.com/640c0a6c038d9075ce2a3f5d4490d8…",
-      "url": "https://www.tiktok.com/music/x-6979606065856449286"
+      "coverUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-006…",
+      "playUrl": "https://v19.tiktokcdn-us.com/e31a35a407e6f889a7c0320ae6e6dc7…",
+      "url": "https://www.tiktok.com/music/x-6856014814964239109"
     },
-    "hashtags": ["learnfromkhaby", "learnwithtiktok", "imparacontiktok", "khabylame"],
+    "hashtags": [],
     "mentions": [],
     "mentionedUsers": [],
-    "hashtagDetails": [
-      { "id": "1697657584273413", "name": "learnfromkhaby", "text": "#learnfromkhaby", "start": 33, "end": 48 }
-    ],
+    "hashtagDetails": [],
     "isAd": false,
     "language": "en",
     "isPaidPartnership": false,
@@ -243,14 +245,14 @@ A real `getVideo` response with `include: ['exactStats']` (19 Dec 2026). Long si
       "adAuthorization": null,
       "anchorTypes": []
     },
-    "createdRegion": "IT",
+    "createdRegion": "US",
     "isPinned": null,
     "exactStats": {
-      "playCount": 361310264,
-      "diggCount": 36606090,
-      "commentCount": 307847,
-      "shareCount": 366534,
-      "collectCount": 425824
+      "playCount": 57888273,
+      "diggCount": 6211092,
+      "commentCount": 246920,
+      "shareCount": 456561,
+      "collectCount": 218385
     },
     "isAdsNative": false,
     "brandedContentType": 0,
@@ -400,6 +402,8 @@ All official [FetchLayer](https://fetchlayer.dev/) SDKs live in the [fetchlayer-
 - [@fetchlayer/twitter](https://github.com/fetchlayer-dev/twitter-scraper-js): Twitter/X (`npm i @fetchlayer/twitter`)
 - [@fetchlayer/youtube](https://github.com/fetchlayer-dev/youtube-scraper-js): YouTube comments & transcripts (`npm i @fetchlayer/youtube`)
 - [@fetchlayer/appstore](https://github.com/fetchlayer-dev/appstore-scraper-js): App Store reviews (`npm i @fetchlayer/appstore`)
+
+All FetchLayer SDKs: https://github.com/fetchlayer-dev
 
 See also: the [TikTok Ad Library API](https://fetchlayer.dev/tiktok-ad-library-api) for TikTok ads.
 

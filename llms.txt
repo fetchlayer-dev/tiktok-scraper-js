@@ -1,6 +1,6 @@
 # FetchLayer TikTok SDK for JavaScript & TypeScript (@fetchlayer/tiktok)
 
-> Official, zero-dependency TypeScript client for the TikTok API of FetchLayer (https://fetchlayer.dev/), the public-data API for 41 platforms. Fetches public TikTok profiles, videos, search results, hashtag feeds, comments and transcripts as typed JSON, with exact counts (e.g. 361310264 views where TikTok shows 361.3M). Node 18+.
+> Official, zero-dependency TypeScript client for the TikTok API of FetchLayer (https://fetchlayer.dev/), the public-data API for 41 platforms. Fetches public TikTok profiles, videos, search results, hashtag feeds, comments and transcripts as typed JSON, with exact counts (e.g. 57888273 views where TikTok shows 57.9M). Node 18+.
 
 Install: `npm install @fetchlayer/tiktok`
 Auth: set FETCHLAYER_API_KEY (get a key at https://fetchlayer.dev/signin; 30 free requests, no card). Sent as `Authorization: Bearer <key>` to https://api.fetchlayer.dev/tiktok
@@ -9,8 +9,8 @@ No-code agent setup: `npx fetchlayer tiktok` connects the MCP server (https://mc
 ```ts
 import { FetchLayerTikTok } from '@fetchlayer/tiktok';
 const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY! });
-const { profile } = await tiktok.getUserProfile({ username: 'khaby.lame' });
-const { video } = await tiktok.getVideo({ video: '6979606181463526661', include: ['exactStats'], timeoutMs: 60000 });
+const { profile } = await tiktok.getUserProfile({ username: 'tiktok' });
+const { video } = await tiktok.getVideo({ video: '6856014780440874245', include: ['exactStats'], timeoutMs: 60000 });
 console.log(profile.stats.followerCount, video.exactStats?.playCount);
 ```
 

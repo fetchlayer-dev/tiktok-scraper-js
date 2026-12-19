@@ -5,7 +5,7 @@ import { FetchLayerTikTok } from '../src';
 
 const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY ?? '' });
 
-const { profile } = await tiktok.getUserProfile({ username: process.argv[2] ?? 'khaby.lame' });
+const { profile } = await tiktok.getUserProfile({ username: process.argv[2] ?? 'tiktok' });
 
 console.log(`@${profile.uniqueId} (${profile.nickname})${profile.verified ? ' ✓' : ''}`);
 console.log(`followers: ${profile.stats.followerCount?.toLocaleString('en-US')}`);

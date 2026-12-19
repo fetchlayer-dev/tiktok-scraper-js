@@ -5,7 +5,7 @@ import { FetchLayerTikTok, type TikTokComment } from '../src';
 
 const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY ?? '' });
 
-const video = process.argv[2] ?? '6979606181463526661';
+const video = process.argv[2] ?? '6856014780440874245';
 const seen = new Map<string, TikTokComment>();
 
 // Each page is one billed request: maxPages caps the spend.

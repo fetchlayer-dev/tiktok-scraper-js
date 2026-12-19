@@ -25,8 +25,8 @@ Node 18+ (or any runtime with global `fetch`). Zero dependencies, ESM and Common
 ```ts
 import { FetchLayerTikTok } from "@fetchlayer/tiktok";
 const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY! });
-const { profile } = await tiktok.getUserProfile({ username: "khaby.lame" });
-console.log(profile.stats.followerCount, profile.stats.heartCount); // exact integers, e.g. 162955605 2706540452
+const { profile } = await tiktok.getUserProfile({ username: "tiktok" });
+console.log(profile.stats.followerCount, profile.stats.heartCount); // exact integers, e.g. 98058867 473051395
 ```
 Endpoints are methods on the client: `getUserProfile`, `getUserVideos`, `getVideo`, `searchVideos`, `getHashtagVideos`, `getComments`, `getTranscript`, `resolveUrl`, plus `request(endpoint, body)` for anything newer. Method parameters and field names match the docs at https://fetchlayer.dev/documentation/tiktok.
 

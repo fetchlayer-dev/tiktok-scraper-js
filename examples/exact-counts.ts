@@ -6,7 +6,7 @@ import { FetchLayerTikTok } from '../src';
 
 const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY ?? '' });
 
-const video = process.argv[2] ?? 'https://www.tiktok.com/@khaby.lame/video/6979606181463526661';
+const video = process.argv[2] ?? 'https://www.tiktok.com/@tiktok/video/6856014780440874245';
 
 const { video: v, notes } = await tiktok.getVideo({
   video,

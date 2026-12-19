@@ -6,7 +6,7 @@ import { FetchLayerTikTok } from '../src';
 const tiktok = new FetchLayerTikTok({ apiKey: process.env.FETCHLAYER_API_KEY ?? '' });
 
 const { transcript, notes } = await tiktok.getTranscript({
-  video: process.argv[2] ?? 'https://www.tiktok.com/@laurynchayce/video/7567121744457125150',
+  video: process.argv[2] ?? 'https://www.tiktok.com/@tiktok/video/7212953186724842795',
 });
 
 if (!transcript.available) {
