@@ -2,20 +2,24 @@
 
 > TikTok API for videos, profiles, comments, hashtags and transcripts, with exact counts.
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/tiktok-scraper-js/main/assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/tiktok-scraper-js/main/assets/banner-light.svg">
   <img alt="FetchLayer for TikTok: exact counts, not rounded" src="https://raw.githubusercontent.com/fetchlayer-dev/tiktok-scraper-js/main/assets/banner.png" width="100%">
 </picture>
+</p>
 
-[![npm](https://img.shields.io/npm/v/@fetchlayer/tiktok)](https://www.npmjs.com/package/@fetchlayer/tiktok)
-[![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/fetchlayer-dev/tiktok-scraper-js/blob/main/LICENSE)
-[![types](https://img.shields.io/badge/types-TypeScript-3178c6)](https://www.npmjs.com/package/@fetchlayer/tiktok)
-[![docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation/tiktok)
-[![platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&style=flat)](https://fetchlayer.dev/documentation)
-[![requests today](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&style=flat)](https://fetchlayer.dev/)
-[![MCP tools](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&style=flat)](https://fetchlayer.dev/mcp)
-[![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
+<p align="center">
+  <a href="https://www.npmjs.com/package/@fetchlayer/tiktok"><img alt="npm" src="https://img.shields.io/npm/v/@fetchlayer/tiktok"></a>
+  <a href="https://github.com/fetchlayer-dev/tiktok-scraper-js/blob/main/LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://www.npmjs.com/package/@fetchlayer/tiktok"><img alt="types" src="https://img.shields.io/badge/types-TypeScript-3178c6"></a>
+  <a href="https://fetchlayer.dev/documentation/tiktok"><img alt="docs" src="https://img.shields.io/badge/docs-fetchlayer.dev-111"></a>
+  <a href="https://fetchlayer.dev/documentation"><img alt="platforms" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&amp;style=flat"></a>
+  <a href="https://fetchlayer.dev/"><img alt="requests today" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&amp;style=flat"></a>
+  <a href="https://fetchlayer.dev/mcp"><img alt="MCP tools" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&amp;style=flat"></a>
+  <a href="https://status.fetchlayer.dev/"><img alt="uptime" src="https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&amp;label=uptime&amp;component=api"></a>
+</p>
 
 The official JavaScript & TypeScript SDK for the [FetchLayer](https://fetchlayer.dev/) TikTok API. FetchLayer is the public-data API for 41 platforms (Reddit, X/Twitter, TikTok, Instagram, YouTube, reviews, ad libraries and more), over REST or as an [MCP server](https://fetchlayer.dev/mcp) for AI agents.
 
